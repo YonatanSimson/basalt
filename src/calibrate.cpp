@@ -47,6 +47,7 @@ int main(int argc, char** argv) {
   int skip_images = 1;
   bool no_gui = false;
   bool no_vignette = false;
+  bool detect_only = false;
 
   CLI::App app{"Calibrate IMU"};
 
@@ -69,6 +70,9 @@ int main(int argc, char** argv) {
       ->required();
   app.add_flag("--no-gui", no_gui, "Run calibration without opening the GUI");
   app.add_flag("--no-vignette", no_vignette, "Skip vignette computation");
+  app.add_flag("--detect-only", detect_only,
+               "Stop after saving the detected corners (needs --no-gui)")
+      ->needs("--no-gui");
 
   try {
     app.parse(argc, argv);
@@ -83,6 +87,7 @@ int main(int argc, char** argv) {
   if (no_gui) {
     cv.loadDataset();
     cv.detectCorners();
+    if (detect_only) return 0;
     cv.initCamIntrinsics();
     cv.initCamPoses();
     cv.initCamExtrinsics();
