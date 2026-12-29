@@ -35,12 +35,15 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <basalt/calibration/calibration_helper.h>
 
+#include <basalt/serialization/headers_serialization.h>
 #include <basalt/utils/apriltag.h>
 
 #include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <fstream>
+#include <iostream>
 
 #include <tbb/parallel_for.h>
 
@@ -183,6 +186,32 @@ void CalibHelper::detectCorners(const VioDatasetPtr& vio_data,
         }
       });
   std::fprintf(stderr, "\n");
+}
+
+bool CalibHelper::saveDetectedCorners(
+    const std::string& path, const CalibCornerMap& calib_corners,
+    const CalibCornerMap& calib_corners_rejected) {
+  try {
+    std::ofstream os(path, std::ios::binary);
+    {
+      cereal::BinaryOutputArchive archive(os);
+      archive(calib_corners);
+      archive(calib_corners_rejected);
+    }
+    // Closing flushes the last buffered bytes, which can also fail.
+    os.close();
+    if (os) {
+      std::cout << "Done detecting corners. Saved them here: " << path
+                << std::endl;
+      return true;
+    }
+  } catch (const cereal::Exception&) {
+    // Reported below.
+  }
+
+  std::cerr << "ERROR: could not save detected corners to: " << path
+            << std::endl;
+  return false;
 }
 
 void CalibHelper::initCamPoses(

@@ -83,6 +83,12 @@ class CalibHelper {
                             CalibCornerMap& calib_corners,
                             CalibCornerMap& calib_corners_rejected);
 
+  // Writes the corner cache to path. Prints an error and returns false on
+  // failure.
+  static bool saveDetectedCorners(const std::string& path,
+                                  const CalibCornerMap& calib_corners,
+                                  const CalibCornerMap& calib_corners_rejected);
+
   static void initCamPoses(
       const Calibration<double>::Ptr& calib,
       const Eigen::aligned_vector<Eigen::Vector4d>& aprilgrid_corner_pos_3d,

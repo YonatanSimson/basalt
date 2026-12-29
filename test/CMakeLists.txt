@@ -22,6 +22,9 @@ target_link_libraries(test_patch GTest::gtest GTest::gtest_main basalt)
 add_executable(test_dataset_io_mp4 src/test_dataset_io_mp4.cpp)
 target_link_libraries(test_dataset_io_mp4 GTest::gtest GTest::gtest_main basalt)
 
+add_executable(test_calibration_helper src/test_calibration_helper.cpp)
+target_link_libraries(test_calibration_helper GTest::gtest GTest::gtest_main basalt)
+
 set(BASALT_TEST_INCLUDE_DIRS
     ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/include/basalt/utils)
@@ -33,6 +36,7 @@ target_include_directories(test_qr PRIVATE ${BASALT_TEST_INCLUDE_DIRS})
 target_include_directories(test_linearization PRIVATE ${BASALT_TEST_INCLUDE_DIRS})
 target_include_directories(test_patch PRIVATE ${BASALT_TEST_INCLUDE_DIRS})
 target_include_directories(test_dataset_io_mp4 PRIVATE ${BASALT_TEST_INCLUDE_DIRS})
+target_include_directories(test_calibration_helper PRIVATE ${BASALT_TEST_INCLUDE_DIRS})
 
 enable_testing()
 
@@ -49,6 +53,7 @@ gtest_add_tests(TARGET test_qr AUTO)
 gtest_add_tests(TARGET test_linearization AUTO)
 gtest_add_tests(TARGET test_patch AUTO)
 gtest_add_tests(TARGET test_dataset_io_mp4 AUTO)
+gtest_add_tests(TARGET test_calibration_helper AUTO)
 
 if(BASALT_BUILD_PYTHON_BINDINGS)
     add_test(

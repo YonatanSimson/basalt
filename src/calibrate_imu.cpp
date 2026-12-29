@@ -101,7 +101,7 @@ int main(int argc, char** argv) {
 
   if (no_gui) {
     cv.loadDataset();
-    cv.detectCorners();
+    if (!cv.detectCorners()) return 1;
     cv.initCamPoses();
     cv.initCamImuTransform();
     cv.initOptimization();

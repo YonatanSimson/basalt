@@ -434,33 +434,6 @@ void CamCalib::computeProjections() {
   }
 }
 
-bool CamCalib::saveDetectedCorners() const {
-  const std::string path =
-      cache_path + cache_dataset_name + "_detected_corners.cereal";
-
-  try {
-    std::ofstream os(path, std::ios::binary);
-    {
-      cereal::BinaryOutputArchive archive(os);
-      archive(calib_corners);
-      archive(calib_corners_rejected);
-    }
-    // Closing flushes the last buffered bytes, which can also fail.
-    os.close();
-    if (os) {
-      std::cout << "Done detecting corners. Saved them here: " << path
-                << std::endl;
-      return true;
-    }
-  } catch (const cereal::Exception&) {
-    // Reported below.
-  }
-
-  std::cerr << "ERROR: could not save detected corners to: " << path
-            << std::endl;
-  return false;
-}
-
 bool CamCalib::detectCorners() {
   if (processing_thread) {
     processing_thread->join();
@@ -482,7 +455,10 @@ bool CamCalib::detectCorners() {
                                this->calib_corners,
                                this->calib_corners_rejected);
 
-    this->corners_saved = saveDetectedCorners();
+    const std::string path =
+        cache_path + cache_dataset_name + "_detected_corners.cereal";
+    this->corners_saved = CalibHelper::saveDetectedCorners(
+        path, this->calib_corners, this->calib_corners_rejected);
   }));
 
   if (!show_gui) {

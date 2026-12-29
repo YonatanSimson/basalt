@@ -237,7 +237,7 @@ void CamImuCalib::computeProjections() {
   }
 }
 
-void CamImuCalib::detectCorners() {
+bool CamImuCalib::detectCorners() {
   if (processing_thread) {
     processing_thread->join();
     processing_thread.reset();
@@ -248,7 +248,7 @@ void CamImuCalib::detectCorners() {
     std::cout << "[REUSE] Preexisting corner detection found in cache ("
               << calib_corners.size()
               << " detections); skipping corner detection." << std::endl;
-    return;
+    return true;
   }
 
   processing_thread.reset(new std::thread([this]() {
@@ -258,22 +258,19 @@ void CamImuCalib::detectCorners() {
                                this->calib_corners,
                                this->calib_corners_rejected);
 
-    std::string path =
+    const std::string path =
         cache_path + cache_dataset_name + "_detected_corners.cereal";
-    std::ofstream os(path, std::ios::binary);
-    cereal::BinaryOutputArchive archive(os);
-
-    archive(this->calib_corners);
-    archive(this->calib_corners_rejected);
-
-    std::cout << "Done detecting corners. Saved them here: " << path
-              << std::endl;
+    this->corners_saved = CalibHelper::saveDetectedCorners(
+        path, this->calib_corners, this->calib_corners_rejected);
   }));
 
   if (!show_gui) {
     processing_thread->join();
     processing_thread.reset();
+    return corners_saved;
   }
+
+  return true;
 }
 
 void CamImuCalib::initCamPoses() {

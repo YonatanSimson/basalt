@@ -107,9 +107,6 @@ class CamCalib {
   void setOptIntrinsics(bool opt) { opt_intr = opt; }
 
  private:
-  // Writes the corner cache. Prints an error and returns false on failure.
-  bool saveDetectedCorners() const;
-
   static constexpr int UI_WIDTH = 300;
 
   static constexpr size_t RANSAC_THRESHOLD = 10;

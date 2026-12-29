@@ -74,7 +74,9 @@ class CamImuCalib {
 
   void computeProjections();
 
-  void detectCorners();
+  // Without the GUI, blocks until done and returns false if the corners could
+  // not be saved. With the GUI, runs in the background and returns true.
+  bool detectCorners();
 
   void initCamPoses();
 
@@ -120,6 +122,7 @@ class CamImuCalib {
   CalibInitPoseMap calib_init_poses;
 
   std::shared_ptr<std::thread> processing_thread;
+  bool corners_saved = true;
 
   std::shared_ptr<SplineOptimization<5, double>> calib_opt;
 
