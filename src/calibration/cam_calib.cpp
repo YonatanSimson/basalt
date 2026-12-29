@@ -81,7 +81,7 @@ CamCalib::CamCalib(const std::string& dataset_path,
   if (show_gui) initGui();
 
   if (!fs::exists(cache_path)) {
-    fs::create_directory(cache_path);
+    fs::create_directories(cache_path);
   }
 
   pangolin::ColourWheel cw;
