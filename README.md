@@ -104,6 +104,37 @@ ctest --preset relwithdebinfo
 By default presets use:
 `thirdparty/vcpkg/scripts/buildsystems/vcpkg.cmake`
 
+#### Common build problems on Linux
+
+**CMake is too old.** The presets need CMake 3.24 or newer, and Ubuntu 22.04 ships
+3.22. Install a newer one in the virtual environment, and activate it before building:
+```bash
+source ~/.venv/basalt/bin/activate
+pip install "cmake>=3.24,<4"
+```
+
+**Linking `libbasalt.so` fails on FFmpeg.** The error mentions `libavcodec.a` and ends
+with `can not be used when making a shared object; recompile with -fPIC`. Add these
+linker flags when configuring:
+```bash
+cmake --preset relwithdebinfo \
+    -DCMAKE_SHARED_LINKER_FLAGS=-Wl,-Bsymbolic \
+    -DCMAKE_MODULE_LINKER_FLAGS=-Wl,-Bsymbolic
+```
+
+**A second preset rebuilds all vcpkg libraries.** Each preset has its own build folder,
+so vcpkg installs everything again, which can take a long time. To reuse the libraries
+of a finished `release` build:
+```bash
+cmake --preset relwithdebinfo \
+    -DVCPKG_MANIFEST_INSTALL=OFF \
+    -DVCPKG_INSTALLED_DIR="$PWD/build/release/vcpkg_installed" \
+    -DCMAKE_SHARED_LINKER_FLAGS=-Wl,-Bsymbolic \
+    -DCMAKE_MODULE_LINKER_FLAGS=-Wl,-Bsymbolic
+```
+With `VCPKG_MANIFEST_INSTALL=OFF`, changes to `vcpkg.json` are not picked up. Update the
+`release` build first, and keep its folder, because this build depends on it.
+
 On macOS, build the release preset and then package the release artifact:
 ```
 cmake --preset release

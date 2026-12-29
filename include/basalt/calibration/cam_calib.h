@@ -77,7 +77,9 @@ class CamCalib {
 
   void computeProjections();
 
-  void detectCorners();
+  // Without the GUI, blocks until done and returns false if the corners could
+  // not be saved. With the GUI, runs in the background and returns true.
+  bool detectCorners();
 
   void initCamIntrinsics();
 
@@ -105,6 +107,9 @@ class CamCalib {
   void setOptIntrinsics(bool opt) { opt_intr = opt; }
 
  private:
+  // Writes the corner cache. Prints an error and returns false on failure.
+  bool saveDetectedCorners() const;
+
   static constexpr int UI_WIDTH = 300;
 
   static constexpr size_t RANSAC_THRESHOLD = 10;
@@ -119,6 +124,7 @@ class CamCalib {
   CalibInitPoseMap calib_init_poses;
 
   std::shared_ptr<std::thread> processing_thread;
+  bool corners_saved = true;
 
   std::shared_ptr<PosesOptimization> calib_opt;
 

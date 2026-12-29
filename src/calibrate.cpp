@@ -86,7 +86,7 @@ int main(int argc, char** argv) {
 
   if (no_gui) {
     cv.loadDataset();
-    cv.detectCorners();
+    if (!cv.detectCorners()) return 1;
     if (detect_only) return 0;
     cv.initCamIntrinsics();
     cv.initCamPoses();

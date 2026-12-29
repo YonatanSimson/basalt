@@ -434,7 +434,34 @@ void CamCalib::computeProjections() {
   }
 }
 
-void CamCalib::detectCorners() {
+bool CamCalib::saveDetectedCorners() const {
+  const std::string path =
+      cache_path + cache_dataset_name + "_detected_corners.cereal";
+
+  try {
+    std::ofstream os(path, std::ios::binary);
+    {
+      cereal::BinaryOutputArchive archive(os);
+      archive(calib_corners);
+      archive(calib_corners_rejected);
+    }
+    // Closing flushes the last buffered bytes, which can also fail.
+    os.close();
+    if (os) {
+      std::cout << "Done detecting corners. Saved them here: " << path
+                << std::endl;
+      return true;
+    }
+  } catch (const cereal::Exception&) {
+    // Reported below.
+  }
+
+  std::cerr << "ERROR: could not save detected corners to: " << path
+            << std::endl;
+  return false;
+}
+
+bool CamCalib::detectCorners() {
   if (processing_thread) {
     processing_thread->join();
     processing_thread.reset();
@@ -445,7 +472,7 @@ void CamCalib::detectCorners() {
     std::cout << "[REUSE] Preexisting corner detection found in cache ("
               << calib_corners.size()
               << " detections); skipping corner detection." << std::endl;
-    return;
+    return true;
   }
 
   processing_thread.reset(new std::thread([this]() {
@@ -455,22 +482,16 @@ void CamCalib::detectCorners() {
                                this->calib_corners,
                                this->calib_corners_rejected);
 
-    std::string path =
-        cache_path + cache_dataset_name + "_detected_corners.cereal";
-    std::ofstream os(path, std::ios::binary);
-    cereal::BinaryOutputArchive archive(os);
-
-    archive(this->calib_corners);
-    archive(this->calib_corners_rejected);
-
-    std::cout << "Done detecting corners. Saved them here: " << path
-              << std::endl;
+    this->corners_saved = saveDetectedCorners();
   }));
 
   if (!show_gui) {
     processing_thread->join();
     processing_thread.reset();
+    return corners_saved;
   }
+
+  return true;
 }
 
 void CamCalib::initCamIntrinsics() {
