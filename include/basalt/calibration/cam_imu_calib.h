@@ -86,7 +86,8 @@ class CamImuCalib {
 
   void initMocap();
 
-  void loadDataset();
+  // Returns false if no camera calibration was found in the result folder.
+  bool loadDataset();
 
   void optimize();
 

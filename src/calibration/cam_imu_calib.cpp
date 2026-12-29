@@ -604,7 +604,7 @@ void CamImuCalib::initMocap() {
   recomputeDataLog();
 }
 
-void CamImuCalib::loadDataset() {
+bool CamImuCalib::loadDataset() {
   basalt::DatasetIoInterfacePtr dataset_io =
       basalt::DatasetIoFactory::getDatasetIo(dataset_type);
 
@@ -668,10 +668,12 @@ void CamImuCalib::loadDataset() {
 
     calib_opt->loadCalib(cache_path);
 
-    calib_opt->calib->accel_noise_std.setConstant(imu_noise[0]);
-    calib_opt->calib->gyro_noise_std.setConstant(imu_noise[1]);
-    calib_opt->calib->accel_bias_std.setConstant(imu_noise[2]);
-    calib_opt->calib->gyro_bias_std.setConstant(imu_noise[3]);
+    if (calib_opt->calibInitialized()) {
+      calib_opt->calib->accel_noise_std.setConstant(imu_noise[0]);
+      calib_opt->calib->gyro_noise_std.setConstant(imu_noise[1]);
+      calib_opt->calib->accel_bias_std.setConstant(imu_noise[2]);
+      calib_opt->calib->gyro_bias_std.setConstant(imu_noise[3]);
+    }
   }
   calib_opt->resetMocapCalib();
 
@@ -687,6 +689,8 @@ void CamImuCalib::loadDataset() {
     recomputeDataLog();
     drawPlots();
   }
+
+  return calib_opt->calibInitialized();
 }
 
 void CamImuCalib::optimize() { optimizeWithParam(true); }
